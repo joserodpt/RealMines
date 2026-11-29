@@ -18,8 +18,8 @@ import joserodpt.realmines.api.config.TranslatableLine;
 import joserodpt.realmines.api.mine.RMine;
 import joserodpt.realmines.api.mine.components.MineColor;
 import joserodpt.realmines.plugin.RealMines;
+import joserodpt.realutils.sound.Sfx;
 import org.bukkit.Bukkit;
-import org.bukkit.Sound;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -113,7 +113,7 @@ public class MineColorPickerGUI {
                                 current.mi.setMineColor(MineColor.PURPLE);
                                 break;
                         }
-                        gp.playSound(gp.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 50, 50);
+                        Sfx.SELECT.play(gp);
                         gp.closeInventory();
                         Bukkit.getScheduler().scheduleSyncDelayedTask(current.rm.getPlugin(), () -> current.rm.getGUIManager().openMine(current.mi, gp), 2);
                     }

@@ -25,10 +25,10 @@ import joserodpt.realutils.dialog.DialogForm;
 import joserodpt.realutils.gui.Pagination;
 import joserodpt.realutils.input.PlayerInput;
 import joserodpt.realutils.item.Items;
+import joserodpt.realutils.sound.Sfx;
 import joserodpt.realutils.text.Text;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.Sound;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -180,7 +180,7 @@ public class MineDepthGUI {
                             --current.pageNumber;
                         }
                         current.fillChest(current.items.getPage(current.pageNumber));
-                        p.playSound(p.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 50, 50);
+                        Sfx.PAGE.play(p);
                         return;
                     case 49:
                         p.closeInventory();
@@ -194,7 +194,7 @@ public class MineDepthGUI {
                             ++current.pageNumber;
                         }
                         current.fillChest(current.items.getPage(current.pageNumber));
-                        p.playSound(p.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 50, 50);
+                        Sfx.PAGE.play(p);
                         return;
                 }
 

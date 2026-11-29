@@ -20,9 +20,9 @@ import joserodpt.realmines.api.mine.components.RMFailedToLoadException;
 import joserodpt.realmines.api.utils.Format;
 import joserodpt.realutils.gui.Pagination;
 import joserodpt.realutils.item.Items;
+import joserodpt.realutils.sound.Sfx;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.Sound;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -164,12 +164,12 @@ public class DirectoryBrowserGUI {
                             case 26:
                             case 35:
                                 this.nextPage(current);
-                                p.playSound(p.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 50, 50);
+                                Sfx.PAGE.play(p);
                                 break;
                             case 18:
                             case 27:
                                 this.backPage(current);
-                                p.playSound(p.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 50, 50);
+                                Sfx.PAGE.play(p);
                                 break;
                         }
 

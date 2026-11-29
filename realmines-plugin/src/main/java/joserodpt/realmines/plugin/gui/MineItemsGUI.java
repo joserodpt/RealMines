@@ -33,10 +33,10 @@ import joserodpt.realutils.gui.MaterialPickerGUI;
 import joserodpt.realutils.gui.Pagination;
 import joserodpt.realutils.input.PlayerInput;
 import joserodpt.realutils.item.Items;
+import joserodpt.realutils.sound.Sfx;
 import joserodpt.realutils.text.Text;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.Sound;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -274,20 +274,20 @@ public class MineItemsGUI {
                             case 26:
                             case 35:
                                 this.nextPage(current);
-                                p.playSound(p.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 50, 50);
+                                Sfx.PAGE.play(p);
                                 break;
                             case 18:
                             case 27:
                                 this.backPage(current);
-                                p.playSound(p.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 50, 50);
+                                Sfx.PAGE.play(p);
                                 break;
                             case 45:
                                 this.backPageBlockSets(current);
-                                p.playSound(p.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 50, 50);
+                                Sfx.PAGE.play(p);
                                 break;
                             case 53:
                                 this.nextPageBlockSets(current);
-                                p.playSound(p.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 50, 50);
+                                Sfx.PAGE.play(p);
                                 break;
                             default:
                                 if (e.getRawSlot() >= e.getView().getTopInventory().getSize()) {
