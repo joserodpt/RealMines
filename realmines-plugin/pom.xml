@@ -6,13 +6,13 @@
 
     <groupId>joserodpt</groupId>
     <artifactId>RealMinesPlugin</artifactId>
-    <version>1.9</version>
+    <version>1.9.1</version>
     <packaging>jar</packaging>
 
     <parent>
         <groupId>joserodpt.realmines</groupId>
         <artifactId>realmines-parent</artifactId>
-        <version>1.9</version>
+        <version>1.9.1</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
