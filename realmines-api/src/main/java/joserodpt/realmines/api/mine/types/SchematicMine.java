@@ -38,13 +38,14 @@ public class SchematicMine extends RMine {
 
     private String schematicFile;
     private Clipboard pasteClipboard;
+    private int solidBlocks;
 
     //converting from old config to new config
     public SchematicMine(String name, Section mineConfigSection) throws RMFailedToLoadException {
         super(name, mineConfigSection);
 
         this.schematicFile = mineConfigSection.getString("Schematic-Filename");
-        this.pasteClipboard = this.loadSchematic(schematicFile);
+        this.setClipboard(this.loadSchematic(schematicFile));
 
         this.fillContent();
         this.processPastedBlocks();
@@ -56,7 +57,7 @@ public class SchematicMine extends RMine {
         super(name, config);
 
         this.schematicFile = config.getString("schematic");
-        this.pasteClipboard = this.loadSchematic(schematicFile);
+        this.setClipboard(this.loadSchematic(schematicFile));
 
         if (!RMConfig.file().getBoolean("RealMines.disableMineResetOnServerStart", false)) {
             this.fillContent();
@@ -73,7 +74,7 @@ public class SchematicMine extends RMine {
         this.getMineConfig().set("schematic", schematicFile);
         this.setPOS(l, null);
         this.saveConfig();
-        this.pasteClipboard = this.loadSchematic(schematicFile);
+        this.setClipboard(this.loadSchematic(schematicFile));
 
         this.fillContent();
         this.processPastedBlocks();
@@ -105,6 +106,37 @@ public class SchematicMine extends RMine {
     public List<MineItem> getBlockIcons(String blockSet) {
         processPastedBlocks(); // in case the schematic was pasted after the mine was created, we need to update the blockset
         return super.getBlockIcons(blockSet);
+    }
+
+    private void setClipboard(final Clipboard clipboard) {
+        this.pasteClipboard = clipboard;
+        this.solidBlocks = countSolidBlocks(clipboard);
+    }
+
+    /**
+     * Counts the blocks of a schematic that aren't air. Air in a schematic can never be mined, so
+     * counting it kept sparse schematics (a tree farm, say) near 100% left after everything was mined
+     * and stopped percentage resets from firing. It's read from the schematic, not the world, because
+     * the mine isn't pasted again at startup when disableMineResetOnServerStart is on.
+     */
+    private static int countSolidBlocks(final Clipboard clipboard) {
+        if (clipboard == null) {
+            return 0;
+        }
+
+        int count = 0;
+        for (final BlockVector3 point : clipboard.getRegion()) {
+            if (!clipboard.getBlock(point).getBlockType().getMaterial().isAir()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    @Override
+    public int getBlockCount() {
+        //an unreadable or all-air schematic falls back to the region's volume
+        return this.solidBlocks > 0 ? this.solidBlocks : super.getBlockCount();
     }
 
     @Override

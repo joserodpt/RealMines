@@ -885,7 +885,8 @@ public abstract class RMine {
     }
 
     public int getRemainingBlocks() {
-        return this.getBlockCount() - this.getMinedBlocks();
+        //never below zero: blocks the paste left in place (air it skipped) can be mined too
+        return Math.max(0, this.getBlockCount() - this.getMinedBlocks());
     }
 
     //block counts
