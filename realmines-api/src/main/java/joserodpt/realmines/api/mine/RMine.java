@@ -1032,6 +1032,23 @@ public abstract class RMine {
         }
 
         processBlockBreakEvent(reset);
+        this.onBlocksChanged();
+    }
+
+    /**
+     * Called after a block of this mine is broken or placed. Schematic mines recount what's left from
+     * the world, since blocks there also disappear without any event (vines when their leaves decay).
+     */
+    protected void onBlocksChanged() {
+    }
+
+    /**
+     * Sets how many blocks have been mined from a count of what's left in the world, then checks the
+     * percentage reset and updates the signs as a break would.
+     */
+    protected void setMinedBlocksFromWorld(final int mined) {
+        this.minedBlocks = Math.max(0, mined);
+        processBlockBreakEvent(true);
     }
 
     /**

@@ -43,6 +43,7 @@ import org.bukkit.event.block.BlockGrowEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.LeavesDecayEvent;
 import org.bukkit.event.block.SignChangeEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
@@ -297,6 +298,17 @@ public class BlockEvents implements Listener {
         });
 
         blocks.forEach(block -> rm.getMineManager().findBlockUpdate(null, e, block, true));
+    }
+
+    //leaves left without a log decay on their own, which counts as mined like a block an explosion takes.
+    //HIGHEST, like breaks: a frozen mine, or a block whose mining is disabled, keeps its leaves
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onLeavesDecay(final LeavesDecayEvent e) {
+        final RMine mine = rm.getMineManager().getMineWithBlock(e.getBlock());
+        //a farm mine refuses anything that isn't a crop, which would stop its leaves decaying at all
+        if (mine != null && mine.getType() != RMine.Type.FARM) {
+            rm.getMineManager().findBlockUpdate(null, e, e.getBlock(), true);
+        }
     }
 
     @EventHandler
