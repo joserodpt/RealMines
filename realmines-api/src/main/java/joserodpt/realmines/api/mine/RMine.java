@@ -1043,6 +1043,13 @@ public abstract class RMine {
     }
 
     /**
+     * Called once the mine has been refilled by a reset, or emptied by a clear, and its mined count set
+     * back to zero. A count of the world taken before then is out of date and must not be applied.
+     */
+    protected void onContentsReset(final boolean cleared) {
+    }
+
+    /**
      * Sets how many blocks have been mined from a count of what's left in the world, then checks the
      * percentage reset and updates the signs as a break would.
      */
@@ -1235,6 +1242,7 @@ public abstract class RMine {
             this.minedBlocks = 0;
             this.placedBlocks.clear();
             processBlockBreakEvent(false);
+            this.onContentsReset(false);
 
             //execute reset commands
             this.config.getStringList("reset.commands").forEach(s -> Bukkit.getServer().dispatchCommand(Bukkit.getConsoleSender(), s));
@@ -1325,6 +1333,7 @@ public abstract class RMine {
         processBlockBreakEvent(false);
 
         this.clearContents();
+        this.onContentsReset(true);
     }
 
     public boolean isSilent() {

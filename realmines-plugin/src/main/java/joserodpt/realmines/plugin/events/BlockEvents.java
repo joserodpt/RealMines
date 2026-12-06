@@ -305,8 +305,9 @@ public class BlockEvents implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onLeavesDecay(final LeavesDecayEvent e) {
         final RMine mine = rm.getMineManager().getMineWithBlock(e.getBlock());
-        //a farm mine refuses anything that isn't a crop, which would stop its leaves decaying at all
-        if (mine != null && mine.getType() != RMine.Type.FARM) {
+        //only schematic mines grow trees: leaves a block mine places have no logs to keep them, so they
+        //decay right after every reset and counting that would reset the mine again and again
+        if (mine != null && mine.getType() == RMine.Type.SCHEMATIC) {
             rm.getMineManager().findBlockUpdate(null, e, e.getBlock(), true);
         }
     }
