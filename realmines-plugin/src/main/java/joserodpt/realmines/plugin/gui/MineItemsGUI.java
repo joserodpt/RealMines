@@ -149,6 +149,7 @@ public class MineItemsGUI {
         this.inv.setItem(39, mine.getType() == RMine.Type.SCHEMATIC ? placeholder : Items.createItem(Material.LEVER, 1, "&fCurrent block set mode: " + mine.getBlockSetMode().getDisplayName(), List.of("&7Next: " + mine.getBlockSetMode().next().getDisplayName(), "&fClick here to change the block set mode.")));
         this.inv.setItem(40, mine.getType() == RMine.Type.SCHEMATIC ? close : addSet);
         this.inv.setItem(41, Items.createItem(Material.CHEST, 1, "&e&lSend Mined Items to Inventory", Arrays.asList("&fClick here to toggle sending the mined", "&fitems directly to the player's inventory.", "&7Always on while the global option is on.", "&7State: " + (this.mine.getSettingBool(RMineSettings.SEND_MINED_ITEMS_TO_INVENTORY) ? "&a&lON" : "&c&lOFF"))));
+        this.inv.setItem(37, Items.createItem(Material.ENCHANTED_BOOK, 1, "&e&lIgnore Fortune & Silk Touch", Arrays.asList("&fClick here to make the mined blocks", "&fdrop as if the tool had no Fortune", "&for Silk Touch, the same for everybody.", "&7Always on while the global option is on.", "&7State: " + (this.mine.getSettingBool(RMineSettings.IGNORE_FORTUNE_AND_SILK_TOUCH) ? "&a&lON" : "&c&lOFF"))));
         if (mine.getType() != RMine.Type.SCHEMATIC) {
             this.inv.setItem(42, close);
         }
@@ -232,6 +233,10 @@ public class MineItemsGUI {
                                 break;
                             case 41:
                                 current.mine.setSettingBool(RMineSettings.SEND_MINED_ITEMS_TO_INVENTORY, !current.mine.getSettingBool(RMineSettings.SEND_MINED_ITEMS_TO_INVENTORY));
+                                current.load();
+                                break;
+                            case 37:
+                                current.mine.setSettingBool(RMineSettings.IGNORE_FORTUNE_AND_SILK_TOUCH, !current.mine.getSettingBool(RMineSettings.IGNORE_FORTUNE_AND_SILK_TOUCH));
                                 current.load();
                                 break;
                             case 42:

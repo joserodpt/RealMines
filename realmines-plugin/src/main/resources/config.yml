@@ -9,6 +9,9 @@ RealMines:
   teleportMessage: true
   actionbarMessages: true
   sendMinedItemsToInventory: false
+  # Blocks broken in a mine drop as if the tool had no Fortune or Silk Touch, so a mine pays out the
+  # same to every player. A single mine can turn it on with its own toggle in the mine's block GUI.
+  ignoreFortuneAndSilkTouch: false
   placeFarmLandBelowCrop: true
   resetMinesWhenNoPlayers: false
   broadcastResetMessageOnlyInWorld: false
@@ -39,4 +42,4 @@ RealMines:
     Flush-Interval-Seconds: 60
     # How many entries the leaderboard GUI shows.
     Leaderboard-Size: 28
-Version: 14
+Version: 15

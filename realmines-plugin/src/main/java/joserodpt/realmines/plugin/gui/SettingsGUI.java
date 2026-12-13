@@ -70,6 +70,7 @@ public class SettingsGUI {
                 .toggle("RealMines.teleportPlayers", "Teleport players out of a mine when it resets")
                 .toggle("RealMines.teleportMessage", "Tell players when they are teleported")
                 .toggle("RealMines.sendMinedItemsToInventory", "Send mined items straight to the inventory")
+                .toggle("RealMines.ignoreFortuneAndSilkTouch", "Ignore Fortune and Silk Touch in mines").note("the same drops for everybody")
                 .text(RMConfig.DEFAULT_LOCATION, "Where players are sent when a mine goes", 256)
                 .note("world;x;y;z;yaw;pitch, empty for spawn")
                 .custom((form, p) -> form.toggle("Default-Location-Here", "&eSet the default location to where I am standing", false),
@@ -147,6 +148,7 @@ public class SettingsGUI {
                 this.inv.setItem(24, Items.createItem(Material.MAP, 1, "&eAction Bar Messages " + (RMConfig.file().getBoolean("RealMines.actionbarMessages") ? "&a&lON" : "&c&lOFF"), Arrays.asList("", "&fClick here to toggle action bar messages.")));
                 this.inv.setItem(25, Items.createItem(Material.TNT, 1, "&eReset Mines with No Online Players " + (RMConfig.file().getBoolean("RealMines.resetMinesWhenNoPlayers") ? "&a&lON" : "&c&lOFF"), Arrays.asList("", "&fClick here to toggle this setting.")));
                 this.inv.setItem(26, Items.createItem(Material.CHEST, 1, "&eSend Mined Items to Inventory " + (RMConfig.file().getBoolean("RealMines.sendMinedItemsToInventory") ? "&a&lON" : "&c&lOFF"), Arrays.asList("", "&fClick here to toggle sending the mined", "&fitems directly to the player's inventory.")));
+                this.inv.setItem(31, Items.createItem(Material.ENCHANTED_BOOK, 1, "&eIgnore Fortune & Silk Touch " + (RMConfig.file().getBoolean("RealMines.ignoreFortuneAndSilkTouch") ? "&a&lON" : "&c&lOFF"), Arrays.asList("", "&fClick here to make blocks mined in every", "&fmine drop as if the tool had no Fortune", "&for Silk Touch, the same for everybody.")));
 
                 break;
         }
@@ -239,6 +241,11 @@ public class SettingsGUI {
                                 break;
                             case 26:
                                 toggle("sendMinedItemsToInventory", current);
+                                break;
+                            case 31:
+                                if (current.def == Setting.PLAYERS) {
+                                    toggle("ignoreFortuneAndSilkTouch", current);
+                                }
                                 break;
 
                             case 37:

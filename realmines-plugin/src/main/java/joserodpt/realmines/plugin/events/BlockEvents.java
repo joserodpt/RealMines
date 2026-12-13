@@ -27,9 +27,11 @@ import joserodpt.realutils.text.Text;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.Ageable;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -223,37 +225,73 @@ public class BlockEvents implements Listener {
     //cancelled it afterwards leave the player with both the drops and the block
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBlockBroken(final BlockBreakEvent e) {
-        //isDropItems is already false when the mine item disabled vanilla drops
-        if (!e.isDropItems()) {
+        final Player p = e.getPlayer();
+        //isDropItems is already false when the mine item disabled vanilla drops, and creative drops nothing
+        if (!e.isDropItems() || p.getGameMode() == GameMode.CREATIVE) {
             return;
         }
         final RMine mine = rm.getMineManager().getMineWithBlock(e.getBlock());
-        //the global option turns it on for every mine, the per-mine setting for just that one
-        if (mine != null && (RMConfig.file().getBoolean("RealMines.sendMinedItemsToInventory")
-                || mine.getSettingBool(RMineSettings.SEND_MINED_ITEMS_TO_INVENTORY))) {
-            sendDropsToInventory(e.getPlayer(), e);
+        if (mine == null) {
+            return;
+        }
+
+        //for both options, the global one turns it on for every mine, the per-mine setting for just that one
+        final boolean toInventory = RMConfig.file().getBoolean("RealMines.sendMinedItemsToInventory")
+                || mine.getSettingBool(RMineSettings.SEND_MINED_ITEMS_TO_INVENTORY);
+        final ItemStack plainTool = RMConfig.file().getBoolean("RealMines.ignoreFortuneAndSilkTouch")
+                || mine.getSettingBool(RMineSettings.IGNORE_FORTUNE_AND_SILK_TOUCH)
+                ? withoutDropEnchantments(p.getInventory().getItemInMainHand()) : null;
+        if (toInventory || plainTool != null) {
+            replaceDrops(p, e, plainTool, toInventory);
         }
     }
 
-    private void sendDropsToInventory(final Player p, final BlockBreakEvent e) {
-        if (p.getGameMode() == GameMode.CREATIVE) {
-            return;
-        }
-
+    /**
+     * Hands out the block's drops from RealMines in place of the server's own.
+     *
+     * @param plainTool the tool to work the drops out with in place of the one in hand, or null for that one
+     * @param toInventory whether to hand the drops to the player rather than drop them on the ground
+     */
+    private void replaceDrops(final Player p, final BlockBreakEvent e, final ItemStack plainTool, final boolean toInventory) {
         final Block block = e.getBlock();
-        final Collection<ItemStack> drops = block.getDrops(p.getInventory().getItemInMainHand());
-        if (drops.isEmpty()) {
+        final Collection<ItemStack> drops = block.getDrops(plainTool != null ? plainTool : p.getInventory().getItemInMainHand());
+        //with no drops the vanilla ones are left alone, unless the enchantments are left out: Silk Touch gets
+        //glass or ice to drop where the same pickaxe without it gets nothing
+        if (drops.isEmpty() && plainTool == null) {
             return;
         }
 
-        //vanilla drops are replaced by the ones given to the player
         e.setDropItems(false);
 
         final Location loc = block.getLocation().add(0.5D, 0.5D, 0.5D);
         for (final ItemStack drop : drops) {
-            //whatever doesn't fit in the player's inventory is dropped on the ground
-            p.getInventory().addItem(drop).values().forEach(leftover -> block.getWorld().dropItemNaturally(loc, leftover));
+            if (toInventory) {
+                //whatever doesn't fit in the player's inventory is dropped on the ground
+                p.getInventory().addItem(drop).values().forEach(leftover -> block.getWorld().dropItemNaturally(loc, leftover));
+            } else {
+                block.getWorld().dropItemNaturally(loc, drop);
+            }
         }
+    }
+
+    //by key rather than by field, as Fortune's field was renamed in 1.20.5 and this is built against 1.14
+    private static final Enchantment FORTUNE = Enchantment.getByKey(NamespacedKey.minecraft("fortune"));
+    private static final Enchantment SILK_TOUCH = Enchantment.getByKey(NamespacedKey.minecraft("silk_touch"));
+
+    /**
+     * A copy of the tool without the enchantments that change what a block drops, so a mine pays out the same
+     * to everybody. Everything else about it is kept, so it is still the right tool for the block.
+     *
+     * @return the copy, or null when the tool has none of those enchantments and the vanilla drops are right
+     */
+    private static ItemStack withoutDropEnchantments(final ItemStack tool) {
+        if (tool == null || (!tool.containsEnchantment(FORTUNE) && !tool.containsEnchantment(SILK_TOUCH))) {
+            return null;
+        }
+        final ItemStack plain = tool.clone();
+        plain.removeEnchantment(FORTUNE);
+        plain.removeEnchantment(SILK_TOUCH);
+        return plain;
     }
 
     //ignoreCancelled on these three: a place, trample or blast another plugin (WorldGuard, say) cancelled
