@@ -52,6 +52,7 @@ import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -226,8 +227,8 @@ public class BlockEvents implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBlockBroken(final BlockBreakEvent e) {
         final Player p = e.getPlayer();
-        //isDropItems is already false when the mine item disabled vanilla drops, and creative drops nothing
-        if (!e.isDropItems() || p.getGameMode() == GameMode.CREATIVE) {
+        //creative drops nothing, neither items nor experience
+        if (p.getGameMode() == GameMode.CREATIVE) {
             return;
         }
         final RMine mine = rm.getMineManager().getMineWithBlock(e.getBlock());
@@ -238,6 +239,15 @@ public class BlockEvents implements Listener {
         //for both options, the global one turns it on for every mine, the per-mine setting for just that one
         final boolean toInventory = RMConfig.file().getBoolean("RealMines.sendMinedItemsToInventory")
                 || mine.getSettingBool(RMineSettings.SEND_MINED_ITEMS_TO_INVENTORY);
+        //before the drops are checked, as the experience still drops when the mine item disabled the items
+        if (toInventory) {
+            sendExpToPlayer(p, e);
+        }
+
+        //isDropItems is already false when the mine item disabled vanilla drops
+        if (!e.isDropItems()) {
+            return;
+        }
         final ItemStack plainTool = RMConfig.file().getBoolean("RealMines.ignoreFortuneAndSilkTouch")
                 || mine.getSettingBool(RMineSettings.IGNORE_FORTUNE_AND_SILK_TOUCH)
                 ? withoutDropEnchantments(p.getInventory().getItemInMainHand()) : null;
@@ -272,6 +282,43 @@ public class BlockEvents implements Listener {
                 block.getWorld().dropItemNaturally(loc, drop);
             }
         }
+    }
+
+    /**
+     * Paper's {@code Player#giveExp(int, boolean)}, which lets Mending repair the player's gear with the
+     * experience the way an orb would. Null on Spigot, which has no such method.
+     */
+    private static final Method GIVE_EXP_WITH_MENDING = findGiveExpWithMending();
+
+    private static Method findGiveExpWithMending() {
+        try {
+            return Player.class.getMethod("giveExp", int.class, boolean.class);
+        } catch (final NoSuchMethodException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Hands the block's experience straight to the player instead of as orbs, which fly to whoever stands
+     * closest and so let a neighbour in a crowded mine take it.
+     */
+    private static void sendExpToPlayer(final Player p, final BlockBreakEvent e) {
+        final int exp = e.getExpToDrop();
+        if (exp <= 0) {
+            return;
+        }
+        e.setExpToDrop(0);
+
+        if (GIVE_EXP_WITH_MENDING != null) {
+            try {
+                GIVE_EXP_WITH_MENDING.invoke(p, exp, true);
+                return;
+            } catch (final ReflectiveOperationException ignored) {
+                //given below without Mending instead
+            }
+        }
+        //Spigot's way skips Mending, so there the player gets all of it and repairs nothing
+        p.giveExp(exp);
     }
 
     //by key rather than by field, as Fortune's field was renamed in 1.20.5 and this is built against 1.14
